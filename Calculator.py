@@ -1,5 +1,5 @@
-
 import csv
+
 
 def calculate_from_csv(csv_file, required_percentage=75):
 
@@ -7,6 +7,7 @@ def calculate_from_csv(csv_file, required_percentage=75):
         reader = csv.reader(file)
         rows = list(reader)
 
+    # subjects are in row 3
     subjects = rows[2][1:]
 
     results = {}
@@ -15,24 +16,31 @@ def calculate_from_csv(csv_file, required_percentage=75):
 
         present = 0
         absent = 0
-        sick=0
+        sick = 0
+        total = 0
 
+        # read attendance rows
         for row in rows[3:]:
 
-            if len(row) <= i+1:
+            if len(row) <= i + 1:
                 continue
 
-            value = row[i+1].strip()
+            value = row[i + 1].strip()
 
-            # ---- CLASS CONDUCTED ----
+            # ---- PRESENT ----
             if value == "Present":
                 present += 1
                 total += 1
+
+            # ---- ABSENT ----
             elif value == "Absent":
+                absent += 1
                 total += 1
+
+            # ---- SICK LEAVE ----
             elif value == "Sick Leave":
                 sick += 1
-            # do NOT increase total (recommended)
+                # not counted in attendance %
 
             # ---- NO CLASS ----
             else:
@@ -40,22 +48,32 @@ def calculate_from_csv(csv_file, required_percentage=75):
 
         total_classes = present + absent
 
-        if total_classes == 0:
-            continue
+        # ---------- ONLY SICK LEAVE ----------
+        if total_classes == 0 and sick > 0:
 
-        percentage = (present / total_classes) * 100
-
-        bunk = int((present * 100 / required_percentage) - total_classes)
-
-        if bunk < 0:
+            percentage = 0
             bunk = 0
+
+        else:
+
+            # no attendance recorded
+            if total_classes == 0:
+                continue
+
+            percentage = round((present / total_classes) * 100, 2)
+
+            bunk = int((present * 100 / required_percentage) - total_classes)
+
+            if bunk < 0:
+                bunk = 0
 
         results[subject] = {
             "present": present,
-            "total": total,
+            "absent": absent,
+            "total": total_classes,
             "percentage": percentage,
             "bunkable": bunk,
             "sick": sick
-}
+        }
 
     return results
