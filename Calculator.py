@@ -1,3 +1,4 @@
+
 import csv
 
 def calculate_from_csv(csv_file, required_percentage=75):
@@ -14,6 +15,7 @@ def calculate_from_csv(csv_file, required_percentage=75):
 
         present = 0
         absent = 0
+        sick=0
 
         for row in rows[3:]:
 
@@ -25,9 +27,12 @@ def calculate_from_csv(csv_file, required_percentage=75):
             # ---- CLASS CONDUCTED ----
             if value == "Present":
                 present += 1
-
+                total += 1
             elif value == "Absent":
-                absent += 1
+                total += 1
+            elif value == "Sick Leave":
+                sick += 1
+            # do NOT increase total (recommended)
 
             # ---- NO CLASS ----
             else:
@@ -47,10 +52,10 @@ def calculate_from_csv(csv_file, required_percentage=75):
 
         results[subject] = {
             "present": present,
-            "absent": absent,
-            "total": total_classes,
-            "percentage": round(percentage, 2),
-            "bunkable": bunk
-        }
+            "total": total,
+            "percentage": percentage,
+            "bunkable": bunk,
+            "sick": sick
+}
 
     return results

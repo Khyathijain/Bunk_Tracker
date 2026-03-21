@@ -1,3 +1,4 @@
+
 import tkinter as tk
 from tkinter import ttk, messagebox
 from csv_manager import create_csv, mark_attendance
@@ -117,6 +118,8 @@ Subject : {subject}
 
 Attended : {present}/{hours_passed}
 
+Sick Leave : {info.get('sick',0)}
+
 Current Attendance : {info['percentage']} %
 
 Bunkable Classes Now : {info['bunkable']}
@@ -220,6 +223,10 @@ bg="#F5F7FA").pack(side="left",padx=10)
 
 tk.Radiobutton(status_frame,text="Absent",
 variable=status_var,value="Absent",
+bg="#F5F7FA").pack(side="left",padx=10)
+
+tk.Radiobutton(status_frame,text="Sick Leave",
+variable=status_var,value="Sick Leave",
 bg="#F5F7FA").pack(side="left",padx=10)
 
 
