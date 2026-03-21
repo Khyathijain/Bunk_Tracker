@@ -1,7 +1,7 @@
-
 import tkinter as tk
 from tkinter import ttk, messagebox
 from csv_manager import create_csv, mark_attendance
+from Calculator import calculate_from_csv
 
 
 subjects_data = {
@@ -22,7 +22,7 @@ def update_subjects(event):
     subject_combo.set("")
 
 
-# ---------- AUTO CAPS FOR USN ----------
+# ---------- AUTO CAPS ----------
 def usn_caps(event):
     current = usn_entry.get()
     pos = usn_entry.index(tk.INSERT)
@@ -76,10 +76,60 @@ def handle_attendance():
         messagebox.showerror("Error","Create CSV first")
 
 
+# ---------- CALCULATOR ----------
+def show_attendance():
+
+    subject = subject_combo.get()
+
+    if subject == "":
+        messagebox.showerror("Error","Select Subject")
+        return
+
+    try:
+        data = calculate_from_csv("attendance.csv")
+    except:
+        messagebox.showerror("Error","attendance.csv not found")
+        return
+
+    if subject not in data:
+        messagebox.showinfo("Info","No attendance recorded yet")
+        return
+
+    info = data[subject]
+
+    try:
+        total_classes = int(total_class_entry.get())
+    except:
+        messagebox.showerror("Error","Enter total classes planned")
+        return
+
+    hours_passed = info["total"]
+    present = info["present"]
+
+    bunk_future = int((present*100/75) - total_classes)
+
+    if bunk_future < 0:
+        bunk_future = 0
+
+    result_label.config(
+        text=f"""
+Subject : {subject}
+
+Attended : {present}/{hours_passed}
+
+Current Attendance : {info['percentage']} %
+
+Bunkable Classes Now : {info['bunkable']}
+
+Estimated Bunkable (till {total_classes}) : {bunk_future}
+"""
+    )
+
+
 # ---------- WINDOW ----------
 root = tk.Tk()
 root.title("Bunk Tracker")
-root.geometry("450x520")
+root.geometry("450x620")
 root.configure(bg="#F5F7FA")
 
 
@@ -175,7 +225,7 @@ bg="#F5F7FA").pack(side="left",padx=10)
 
 # ---------- BUTTONS ----------
 btn_frame = tk.Frame(root,bg="#F5F7FA")
-btn_frame.pack(pady=15)
+btn_frame.pack(pady=10)
 
 
 create_btn = tk.Button(
@@ -200,6 +250,47 @@ mark_btn = tk.Button(
 )
 
 mark_btn.grid(row=0,column=1,padx=10)
+
+
+# ---------- CALCULATOR FRAME ----------
+calc_frame = tk.LabelFrame(
+    root,
+    text="Attendance Calculator",
+    padx=10,
+    pady=10,
+    bg="#F5F7FA"
+)
+
+calc_frame.pack(padx=20,pady=10,fill="x")
+
+
+tk.Label(calc_frame,text="Total Classes Planned",bg="#F5F7FA").grid(row=0,column=0)
+
+total_class_entry = tk.Entry(calc_frame,width=10)
+
+total_class_entry.grid(row=0,column=1,padx=10)
+
+
+calc_btn = tk.Button(
+    calc_frame,
+    text="Show My Data",
+    bg="#F59E0B",
+    fg="white",
+    command=show_attendance
+)
+
+calc_btn.grid(row=0,column=2,padx=10)
+
+
+result_label = tk.Label(
+    calc_frame,
+    text="Attendance data will appear here",
+    justify="left",
+    bg="#F5F7FA",
+    font=("Segoe UI",10)
+)
+
+result_label.grid(row=1,column=0,columnspan=3,pady=10)
 
 
 root.mainloop()

@@ -1,57 +1,56 @@
 import csv
 
 def calculate_from_csv(csv_file, required_percentage=75):
+
     with open(csv_file, "r") as file:
         reader = csv.reader(file)
         rows = list(reader)
 
-        # Subjects row
-        subjects = rows[2][1:]
+    subjects = rows[2][1:]
 
-        # Store results
-        results = {}
+    results = {}
 
-        for i, subject in enumerate(subjects):
-            present = 0
-            total = 0
+    for i, subject in enumerate(subjects):
 
-            # Go through each date row
-            for row in rows[3:]:
-                value = row[i + 1]
+        present = 0
+        absent = 0
 
-                if value == "Present":
-                    present += 1
-                    total += 1
-                elif value == "Absent":
-                    total += 1
+        for row in rows[3:]:
 
-            # Skip subjects with no classes
-            if total == 0:
+            if len(row) <= i+1:
                 continue
 
-            # Current attendance
-            current_percentage = (present / total) * 100
+            value = row[i+1].strip()
 
-            # Bunk calculation (your formula)
-            z = int((present * 100 / required_percentage) - total)
-            if z < 0:
-                z = 0
+            # ---- CLASS CONDUCTED ----
+            if value == "Present":
+                present += 1
 
-            results[subject] = {
-                "present": present,
-                "total": total,
-                "percentage": round(current_percentage, 2),
-                "bunkable": z
-            }
+            elif value == "Absent":
+                absent += 1
 
-        return results
+            # ---- NO CLASS ----
+            else:
+                continue
 
+        total_classes = present + absent
 
-# ▶️ RUN
-data = calculate_from_csv("attendance.csv")
+        if total_classes == 0:
+            continue
 
-for subject, info in data.items():
-    print(f"\nSubject: {subject}")
-    print(f"Attended: {info['present']}/{info['total']}")
-    print(f"Attendance: {info['percentage']}%")
-    print(f"Bunkable Classes: {info['bunkable']}")
+        percentage = (present / total_classes) * 100
+
+        bunk = int((present * 100 / required_percentage) - total_classes)
+
+        if bunk < 0:
+            bunk = 0
+
+        results[subject] = {
+            "present": present,
+            "absent": absent,
+            "total": total_classes,
+            "percentage": round(percentage, 2),
+            "bunkable": bunk
+        }
+
+    return results
