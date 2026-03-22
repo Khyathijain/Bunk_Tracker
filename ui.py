@@ -7,11 +7,38 @@ from csv_manager import create_csv, mark_attendance
 from Calculator import calculate_from_csv
 from timetable import get_subjects_for_day, get_all_subjects
 
+import os
+
+CONFIG_FILE = "timetable_path.txt"
+
+
+def save_timetable_path(path):
+    with open(CONFIG_FILE, "w") as f:
+        f.write(path)
+
+
+def load_saved_timetable():
+
+    if not os.path.exists(CONFIG_FILE):
+        return None
+
+    with open(CONFIG_FILE, "r") as f:
+        path = f.read().strip()
+
+    if os.path.exists(path):
+        return path
+
+    return None
+
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 attendance_file = os.path.join(BASE_DIR, "attendance.csv")
 
 timetable_file = None
+saved_path = load_saved_timetable()
+
+if saved_path:
+    timetable_file = saved_path
 
 
 def usn_caps(event):
@@ -154,8 +181,9 @@ def upload_timetable():
 
     timetable_file = file
 
-    messagebox.showinfo("Success", "Timetable uploaded")
+    save_timetable_path(file)
 
+    messagebox.showinfo("Success", "Timetable uploaded and saved")
 
 today = datetime.now()
 
