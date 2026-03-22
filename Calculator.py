@@ -1,79 +1,88 @@
 import csv
+import os
+import math
+from timetable import estimate_total_classes
 
 
-def calculate_from_csv(csv_file, required_percentage=75):
+def calculate_from_csv(attendance_file, timetable_file):
 
-    with open(csv_file, "r") as file:
-        reader = csv.reader(file)
-        rows = list(reader)
+    if not os.path.exists(attendance_file):
+        return {}
 
-    # subjects are in row 3
-    subjects = rows[2][1:]
+    subject_data = {}
+
+    with open(attendance_file, "r") as f:
+
+        reader = csv.DictReader(f)
+
+        for row in reader:
+
+            subject = row["Subject"].strip()
+            status = row["Status"].strip()
+
+            if subject not in subject_data:
+                subject_data[subject] = {
+                    "present": 0,
+                    "absent": 0,
+                    "sick": 0
+                }
+
+            if status == "Present":
+                subject_data[subject]["present"] += 1
+
+            elif status == "Absent":
+                subject_data[subject]["absent"] += 1
+
+            elif status == "Sick Leave":
+                subject_data[subject]["sick"] += 1
+
+    planned_classes = estimate_total_classes(timetable_file)
 
     results = {}
 
-    for i, subject in enumerate(subjects):
+    threshold = 0.85
 
-        present = 0
-        absent = 0
-        sick = 0
-        total = 0
+    for subject, data in subject_data.items():
 
-        # read attendance rows
-        for row in rows[3:]:
+        present = data["present"]
+        absent = data["absent"]
+        sick = data["sick"]
 
-            if len(row) <= i + 1:
-                continue
+        total = present + absent
 
-            value = row[i + 1].strip()
-
-            # ---- PRESENT ----
-            if value == "Present":
-                present += 1
-                total += 1
-
-            # ---- ABSENT ----
-            elif value == "Absent":
-                absent += 1
-                total += 1
-
-            # ---- SICK LEAVE ----
-            elif value == "Sick Leave":
-                sick += 1
-                # not counted in attendance %
-
-            # ---- NO CLASS ----
-            else:
-                continue
-
-        total_classes = present + absent
-
-        # ---------- ONLY SICK LEAVE ----------
-        if total_classes == 0 and sick > 0:
-
+        if total == 0:
             percentage = 0
-            bunk = 0
-
         else:
+            percentage = round((present / total) * 100, 2)
 
-            # no attendance recorded
-            if total_classes == 0:
-                continue
+        planned_total = planned_classes.get(subject, 0)
 
-            percentage = round((present / total_classes) * 100, 2)
+        required_attendance = math.ceil(threshold * planned_total)
 
-            bunk = int((present * 100 / required_percentage) - total_classes)
+        max_bunk_total = planned_total - required_attendance
 
-            if bunk < 0:
-                bunk = 0
+        bunked_so_far = absent
+
+        bunkable_now = max_bunk_total - bunked_so_far
+
+        if bunkable_now < 0:
+            bunkable_now = 0
 
         results[subject] = {
+
             "present": present,
             "absent": absent,
-            "total": total_classes,
+            "sick": sick,
+
+            "total": total,
+
+            "attendance_hours": present,
+
             "percentage": percentage,
-            "bunkable": bunk,
-            "sick": sick
+
+            "bunkable_now": bunkable_now,
+
+            "planned_total": planned_total
         }
 
     return results

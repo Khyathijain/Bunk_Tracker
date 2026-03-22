@@ -1,0 +1,8 @@
+WorkingDays,70
+Day,9-10,10-11,11-12,1-2,2-3
+Monday,BExxxx301,BExxxx302,,BExxxx304,
+Tuesday,BExxxx303,,BExxxx301,BExxxx355,
+Wednesday,BExxxx302,BExxxx303,,,
+Thursday,BExxxx301,BExxxx355,BExxxx303,,
+Friday,,BExxxx302,BExxxx304,BExxxx301,
+Saturday,,,,,
