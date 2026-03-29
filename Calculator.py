@@ -11,14 +11,16 @@ def calculate_from_csv(attendance_file, timetable_file):
 
     subject_data = {}
 
-    with open(attendance_file, "r") as f:
-
+    with open(attendance_file, "r", encoding="utf-8-sig") as f:
         reader = csv.DictReader(f)
+
+        print("HEADERS:", reader.fieldnames)  # debug
 
         for row in reader:
 
-            subject = row["Subject"].strip()
-            status = row["Status"].strip()
+        
+            subject = row.get("Subject", "").strip()
+            status = row.get("Status", "").strip()
 
             if subject not in subject_data:
                 subject_data[subject] = {
